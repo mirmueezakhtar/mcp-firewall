@@ -13,6 +13,7 @@ from .inspect import poison
 from .policy import Policy, PolicyError, guess_labels
 from .proxy import list_tools, run
 from .session import Session
+from .term import paint
 
 HOME = Path(os.environ.get("MCP_FIREWALL_HOME", Path.home() / ".mcp-firewall"))
 
@@ -21,14 +22,26 @@ def _files(policy: str) -> Path:
     return Path(policy).with_suffix(".lock.json")
 
 
+def _ui(argv: list[str]) -> int:
+    from .dashboard import APP, actions
+    from .webapp import serve
+    p = argparse.ArgumentParser(prog="mcp-firewall ui", description="Opens the dashboard in the browser.")
+    p.add_argument("--port", type=int, default=0, help="default: a free one")
+    p.add_argument("--no-browser", action="store_true", help="only print the address")
+    a = p.parse_args(argv)
+    return serve(APP, actions(HOME), a.port, not a.no_browser)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["ui"]:
+        return _ui(argv[1:])
     command = []
     if "--" in argv:
         i = argv.index("--")
         argv, command = argv[:i], argv[i + 1:]
     p = argparse.ArgumentParser(prog="mcp-firewall", description="Firewall between an AI agent and an MCP server.",
-                                epilog="Write the command of the real server after --, for example: mcp-firewall run -p files.json -- npx -y some-mcp-server")
+                                epilog="Write the command of the real server after --, for example: mcp-firewall run -p files.json -- npx -y some-mcp-server. 'mcp-firewall ui' opens the dashboard in the browser.")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="what", required=True)
     session = os.environ.get("MCP_FIREWALL_SESSION", "default")
@@ -63,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
             for t in tools:
                 bad = poison(t)
                 doc["tools"][t["name"]] = {"action": "deny" if bad else "allow", "labels": sorted(guess_labels(t))}
-                print(f"  {'DENY ' if bad else 'allow'} {t['name']:30} {', '.join(sorted(guess_labels(t))) or '-'}" + (f"   ({bad[0]})" if bad else ""), file=sys.stderr)
+                print(paint(f"  {'DENY ' if bad else 'allow'} {t['name']:30} {', '.join(sorted(guess_labels(t))) or '-'}" + (f"   ({bad[0]})" if bad else ""), sys.stderr), file=sys.stderr)
             Path(a.policy).write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
             print(f"\nwrote {a.policy}. The labels are guessed from names, so read them before you use the policy.", file=sys.stderr)
         elif a.what == "accept":
