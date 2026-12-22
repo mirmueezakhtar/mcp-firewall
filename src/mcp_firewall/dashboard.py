@@ -15,17 +15,17 @@ from .session import Session
 from .webapp import UserError
 
 APP = {
-    "name": "mcp-firewall", "accent": ["#0e5a5e", "#74cfd1"],
+    "name": "mcp-firewall", "colors": ["#0a6e73", "#76d3d3", "#07444a"], "icon": "shield",
     "about": "Watches what an AI agent does with its tools and shows why a call was blocked.",
     "foot": "The page only reads the log. Rules are changed in the policy file.",
     "tabs": [
-        {"id": "activity", "label": "Activity", "text": "Reads the log of the firewall and loads new entries by itself.", "button": "Load again", "live": True,
+        {"id": "activity", "icon": "pulse", "title": "Activity", "label": "Activity", "text": "Reads the log of the firewall and loads new entries by itself.", "button": "Load again", "live": True,
          "fields": [{"name": "show", "type": "select", "label": "Show", "options": [["all", "Everything"], ["blocked", "Only blocked and removed"]]}],
          "empty": ["Loading the log", "One moment."]},
-        {"id": "simulate", "label": "Try a policy", "text": "See what the firewall would do, before an agent uses the policy. No tool is started.", "button": "Run the calls", "example": True,
+        {"id": "simulate", "icon": "play", "title": "Try a policy", "looks": [["globe", "Content from strangers can hide orders"], ["lock", "Private data must not get out"], ["send", "Tools that send are the way out"], ["list", "Rules for each tool and argument"]], "label": "Try a policy", "text": "See what the firewall would do, before an agent uses the policy. No tool is started.", "button": "Run the calls", "example": True,
          "fields": [{"name": "policy", "type": "area", "rows": 14, "label": "Policy", "hint": "JSON"}, {"name": "calls", "type": "area", "rows": 6, "label": "Calls in order", "hint": "One per line: tool name, then the arguments as JSON"}],
          "empty": ["Play through a conversation", "The order matters: after untrusted content and private data, sending is blocked."]},
-        {"id": "tools", "label": "Check tools", "text": "Paste the answer of tools/list from an MCP server.", "button": "Check descriptions", "example": True,
+        {"id": "tools", "icon": "search", "title": "Check tools", "looks": [["warn", "Orders to the model"], ["key", "Names of key files"], ["user", "Texts that say: do not tell the user"], ["search", "Invisible characters"]], "label": "Check tools", "text": "Paste the answer of tools/list from an MCP server.", "button": "Check descriptions", "example": True,
          "fields": [{"name": "tools", "type": "area", "rows": 12, "label": "Tools", "hint": "JSON, a list or an object with tools"}],
          "empty": ["Find orders hidden in tool descriptions", "The model reads descriptions like instructions, and people rarely look at them."]},
     ],
@@ -48,6 +48,15 @@ NAMES = {"tool hidden": "Tool hidden from the agent", "secret removed": "Secret 
 
 def _tag(code: str) -> str:
     return f"{code} {RISK.get(code, '')}".strip() if code else ""
+
+
+def _gate(seen: dict[str, str], text: str) -> dict:
+    """The rule in one picture: untrusted content and private data together close the way out."""
+    closed = "untrusted" in seen and "private" in seen
+    part = lambda label, name, icon: {"icon": icon, "label": name, "level": "medium" if label in seen else "low", "text": f"Seen: {seen[label]}" if label in seen else "Not seen yet"}
+    return {"type": "gate", "title": "What this session has seen", "text": text, "parts": [
+        part("untrusted", "Content from strangers", "globe"), part("private", "Private data", "lock"),
+        {"icon": "stop" if closed else "send", "label": "Sending is closed" if closed else "Sending is open", "level": "critical" if closed else "good", "text": "Until the session is reset" if closed else "Both together would close it"}]}
 
 
 def _entry(e: dict) -> dict:
@@ -78,11 +87,12 @@ def activity(home: Path, q: dict) -> dict:
         rows = [r for r in rows if r["word"] not in ("Allowed", "Note")]
     title = "The log was changed" if broken else f"{len(blocked)} of {len(calls)} calls blocked"
     risks = Counter(e["owasp"] for e in events if e.get("owasp")).most_common(3)
-    text = f"Line {broken} does not fit to the line before. Somebody edited or deleted entries." if broken else "The log is complete and unchanged." + (" Most common risk: " + _tag(risks[0][0]) + "." if risks else "")
+    text = f"Line {broken} does not fit to the line before. Somebody edited or deleted entries." if broken else "The log is complete and unchanged." + (" Most common risk: " + _tag(risks[0][0]) + "." if risks and risks[0][1] > 1 else "")
     return {"verdict": {"level": "bad" if broken else "warn" if blocked else "good", "title": title, "text": text},
             "stats": [[len(calls), "calls"], [len(blocked), "blocked"], [sum(e.get("event") == "secret removed" for e in events), "secrets removed"], [sum(e.get("event") == "tool hidden" for e in events), "tools hidden"]],
+            "visual": _gate(Session(home / "session.db").seen(), "The session \"default\". Start a new one with: mcp-firewall reset"),
             "groups": [{"title": "Log", "note": "the newest first", "items": rows}] if rows else [],
-            "downloads": [{"label": "the log", "name": "audit.jsonl", "text": log.read_text(encoding="utf-8")}]}
+            "downloads": [{"label": "Save the log", "name": "audit.jsonl", "text": log.read_text(encoding="utf-8")}]}
 
 
 def simulate(q: dict) -> dict:
@@ -111,7 +121,7 @@ def simulate(q: dict) -> dict:
     no = sum(i["word"] == "Blocked" for i in items)
     seen = fw.session.seen()
     return {"verdict": {"level": "warn" if no else "good", "title": f"{no} of {len(items)} calls blocked", "text": "At the end the session has seen " + (" and ".join(f"{k} content" for k in sorted(seen, reverse=True)) or "nothing risky") + "."},
-            "groups": [{"title": "Calls", "note": "in order", "items": items}], "fill": {"policy": policy, "calls": calls}}
+            "visual": _gate(seen, "After the last call."), "groups": [{"title": "Calls", "note": "in order", "items": items}], "fill": {"policy": policy, "calls": calls}}
 
 
 def tools(q: dict) -> dict:
