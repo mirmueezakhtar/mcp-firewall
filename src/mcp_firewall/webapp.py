@@ -48,7 +48,7 @@ def build(app: dict[str, Any], actions: dict[str, Callable[[dict], dict]], port:
         def answer(self, code: int, body: bytes, kind: str) -> None:
             self.send_response(code)
             for k, v in {"Content-Type": kind, "Content-Length": str(len(body)), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer",
-                         "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}.items():
+                         "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}.items():
                 self.send_header(k, v)
             self.end_headers()
             self.wfile.write(body)
@@ -63,7 +63,12 @@ def build(app: dict[str, Any], actions: dict[str, Callable[[dict], dict]], port:
 
         def do_GET(self) -> None:
             if self.local():
-                self.answer(200, page, "text/html; charset=utf-8") if self.path == "/" else self.answer(404, b"not found", "text/plain")
+                if self.path == "/":
+                    self.answer(200, page, "text/html; charset=utf-8")
+                elif self.path == "/font.woff2":
+                    self.answer(200, pkgutil.get_data(__package__, "archivo.woff2") or b"", "font/woff2")
+                else:
+                    self.answer(404, b"not found", "text/plain")
 
         def do_POST(self) -> None:
             if not self.local():
