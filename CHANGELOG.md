@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-23)
+
+- New design of the dashboard: shows what the session has seen and if sending is closed
+- Filters, search, copy buttons, light and dark colors
+
 ## 1.1.0 (2026-12-23)
 
 - Dashboard in the browser: `mcp-firewall ui`

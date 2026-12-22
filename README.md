@@ -119,4 +119,4 @@ They start a real server process behind the firewall.
 
 ## License
 
-MIT
+MIT. The font of the dashboard is [Archivo](https://github.com/Omnibus-Type/Archivo), under the SIL Open Font License.
