@@ -1,0 +1,12 @@
+{
+  "server": "demo",
+  "default": "deny",
+  "roots": ["."],
+  "limits": { "calls_per_minute": 30, "calls_per_session": 500 },
+  "tools": {
+    "read_file": { "action": "allow", "labels": ["private"], "paths": ["path"], "args": { "path": { "deny": "(^|/)\\.env" } } },
+    "fetch_page": { "action": "allow", "labels": ["untrusted", "sends"], "args": { "url": { "allow": "https://[^\\s]+" } } },
+    "send_email": { "action": "allow", "labels": ["sends"], "args": { "to": { "allow": "[^@\\s]+@company\\.example" } }, "max_calls": 5 },
+    "add": "allow"
+  }
+}
