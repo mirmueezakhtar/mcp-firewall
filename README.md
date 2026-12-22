@@ -22,7 +22,7 @@ could steal the data. Start a new session for this step.
 pip install git+https://github.com/mirmueezakhtar/mcp-firewall
 ```
 
-Or download [mcp-firewall.pyz](https://github.com/mirmueezakhtar/mcp-firewall/releases/latest) and start it with `python mcp-firewall.pyz`. This one file is the whole program. It needs Python 3.10 or newer and no other libraries.
+Every [release](https://github.com/mirmueezakhtar/mcp-firewall/releases) also has the whole program as one file. Start it with `python mcp-firewall.pyz`. It needs Python 3.10 or newer and no other libraries.
 
 ## Dashboard
 

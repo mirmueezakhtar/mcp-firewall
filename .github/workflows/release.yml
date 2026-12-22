@@ -1,8 +1,8 @@
 name: release
 
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -22,6 +22,6 @@ jobs:
           printf 'import sys\n\nfrom mcp_firewall.cli import main\n\nsys.exit(main())\n' > app/__main__.py
           python -m zipapp app -c -p "/usr/bin/env python3" -o mcp-firewall.pyz
           python mcp-firewall.pyz --version
-      - run: gh release create "$GITHUB_REF_NAME" mcp-firewall.pyz --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
+      - run: gh release upload "$GITHUB_REF_NAME" mcp-firewall.pyz --clobber
         env:
           GH_TOKEN: ${{ github.token }}
