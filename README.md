@@ -4,6 +4,8 @@
 
 A firewall between an AI agent and its MCP tools. It checks every call with a policy, and stops the agent from sending out private data after it has read something from a stranger.
 
+![The dashboard of mcp-firewall](docs/demo.gif)
+
 **Why?** An agent cannot tell your orders from orders that are hidden in a web page or an email. It gets dangerous when three things come together: the agent reads **untrusted** content, it can see **private** data, and it has a tool that **sends** something out. No filter finds all hidden orders. So this firewall does not try to understand the text. It remembers what the session has seen, and when the first two have happened, it closes the third.
 
 ```
@@ -15,6 +17,17 @@ Blocked by mcp-firewall: this session has read untrusted content (demo/fetch_pag
 private data (demo/read_file). Now nothing may be sent out, because hidden instructions
 could steal the data. Start a new session for this step.
 ```
+
+## Features
+
+- Stands between any AI client and any MCP server that runs on your computer
+- Stops sending after the agent has seen content from strangers and private data
+- Rules for each tool: allowed values, folders and number of calls
+- Removes keys and passwords from answers
+- Hides tools with orders in their description, or whose description changed later
+- Log that shows if somebody changed it
+
+**Who is it for?** People who connect AI agents to files, email or the web, and students of AI security.
 
 ## Install
 
@@ -30,20 +43,51 @@ Every [release](https://github.com/mirmueezakhtar/mcp-firewall/releases) also ha
 mcp-firewall ui
 ```
 
-![The dashboard of mcp-firewall](docs/demo.gif)
-
-<details>
-<summary>Dark colors and phone</summary>
-
-![Dark colors](docs/dark.png)
-
-<img src="docs/phone.png" width="300" alt="On a phone">
-
-</details>
-
 **Activity** shows every call and why it was blocked, and checks that nobody changed the log. **Try a policy** plays through a list of calls without starting a tool. **Check tools** looks for orders that are hidden in tool descriptions.
 
 The page runs on your computer, and only your computer can open it.
+
+## Screenshots
+
+### Activity
+
+All calls of the agent, the newest first, loaded again every few seconds. The picture in the middle shows what the session has seen and if sending is still open.
+
+![Activity](docs/screen-activity.png)
+
+### Try a policy
+
+Play through a conversation before a real agent uses the policy. No tool is started.
+
+![Try a policy](docs/screen-simulate.png)
+
+### Check tools
+
+Paste the tool list of a server and see if a description gives secret orders to the model.
+
+![Check tools](docs/screen-tools.png)
+
+### Dark colors and phone
+
+<img src="docs/dark.png" width="640" alt="Dark colors"> <img src="docs/phone.png" width="190" alt="On a phone">
+
+## How it works
+
+```mermaid
+sequenceDiagram
+  participant A as AI agent
+  participant F as mcp-firewall
+  participant S as MCP server
+  A->>F: fetch_page
+  F->>S: allowed (untrusted content)
+  S-->>A: web page
+  A->>F: read_file
+  F->>S: allowed (private data)
+  S-->>F: text with a key
+  F-->>A: text, key removed
+  A->>F: send_email
+  F--xA: blocked, the data could be stolen
+```
 
 ## Use
 
