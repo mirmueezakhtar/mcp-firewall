@@ -1,0 +1,27 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  file:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]" && pytest -q
+      - name: Build one file that runs everywhere
+        run: |
+          mkdir app && cp -r src/mcp_firewall app/ && find app -name __pycache__ -prune -exec rm -r {} +
+          printf 'import sys\n\nfrom mcp_firewall.cli import main\n\nsys.exit(main())\n' > app/__main__.py
+          python -m zipapp app -c -p "/usr/bin/env python3" -o mcp-firewall.pyz
+          python mcp-firewall.pyz --version
+      - run: gh release create "$GITHUB_REF_NAME" mcp-firewall.pyz --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}
