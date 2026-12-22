@@ -19,7 +19,7 @@ APP = {
     "about": "Watches what an AI agent does with its tools and shows why a call was blocked.",
     "foot": "The page only reads the log. Rules are changed in the policy file.",
     "tabs": [
-        {"id": "activity", "icon": "pulse", "title": "Activity", "label": "Activity", "text": "Reads the log of the firewall and loads new entries by itself.", "button": "Load again", "live": True,
+        {"id": "activity", "form": "bar", "icon": "pulse", "title": "Activity", "label": "Activity", "text": "Reads the log of the firewall and loads new entries by itself.", "button": "Load again", "live": True,
          "fields": [{"name": "show", "type": "select", "label": "Show", "options": [["all", "Everything"], ["blocked", "Only blocked and removed"]]}],
          "empty": ["Loading the log", "One moment."]},
         {"id": "simulate", "icon": "play", "title": "Try a policy", "looks": [["globe", "Content from strangers can hide orders"], ["lock", "Private data must not get out"], ["send", "Tools that send are the way out"], ["list", "Rules for each tool and argument"]], "label": "Try a policy", "text": "See what the firewall would do, before an agent uses the policy. No tool is started.", "button": "Run the calls", "example": True,
