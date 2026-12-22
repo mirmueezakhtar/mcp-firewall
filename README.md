@@ -30,7 +30,16 @@ Every [release](https://github.com/mirmueezakhtar/mcp-firewall/releases) also ha
 mcp-firewall ui
 ```
 
-![The dashboard of mcp-firewall](docs/dashboard.png)
+![The dashboard of mcp-firewall](docs/demo.gif)
+
+<details>
+<summary>Dark colors and phone</summary>
+
+![Dark colors](docs/dark.png)
+
+<img src="docs/phone.png" width="300" alt="On a phone">
+
+</details>
 
 **Activity** shows every call and why it was blocked, and checks that nobody changed the log. **Try a policy** plays through a list of calls without starting a tool. **Check tools** looks for orders that are hidden in tool descriptions.
 
