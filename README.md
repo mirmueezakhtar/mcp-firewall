@@ -22,7 +22,19 @@ could steal the data. Start a new session for this step.
 pip install git+https://github.com/mirmueezakhtar/mcp-firewall
 ```
 
-No other libraries are needed.
+Or download [mcp-firewall.pyz](https://github.com/mirmueezakhtar/mcp-firewall/releases/latest) and start it with `python mcp-firewall.pyz`. This one file is the whole program. It needs Python 3.10 or newer and no other libraries.
+
+## Dashboard
+
+```bash
+mcp-firewall ui
+```
+
+![The dashboard of mcp-firewall](docs/dashboard.png)
+
+**Activity** shows every call and why it was blocked, and checks that nobody changed the log. **Try a policy** plays through a list of calls without starting a tool. **Check tools** looks for orders that are hidden in tool descriptions.
+
+The page runs on your computer, and only your computer can open it.
 
 ## Use
 

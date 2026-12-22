@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-23)
+
+- Dashboard in the browser: `mcp-firewall ui`
+- Colors in the terminal
+- One file for download in every release
+- Clearer reasons for hidden tools in the log
+
 ## 1.0.0 (2026-12-23)
 
 - Policy for tools, arguments, folders and limits

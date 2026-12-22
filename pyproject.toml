@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-firewall"
-version = "1.0.0"
+version = "1.1.0"
 description = "Firewall between an AI agent and its MCP servers"
 readme = "README.md"
 license = { text = "MIT" }
